@@ -2,7 +2,6 @@
 import csv
 import io
 import os
-import shutil
 import tempfile
 from pathlib import Path
 
@@ -13,22 +12,22 @@ import pandas as pd
 # 設定（通常はここだけ変更する）
 # =============================================================
 BASE_DIR = Path(__file__).resolve().parent
-INPUT_CSV = BASE_DIR / "aero_sweep_sample.csv"
+input_file_path = BASE_DIR / "aero_sweep_sample.csv"
+output_file_path = BASE_DIR / "aero_sweep_sample_result.csv"
 SWEEP = "alpha"  # "alpha": 迎角、"beta": 横滑り角
 FIT_MIN_DEG = -2.0
 FIT_MAX_DEG = 8.0
 ADDITIONAL_COMMENT = ""  # 42行目への任意コメント
 CSV_ENCODING = "utf-8"  # Shift-JIS系なら "cp932"
-MAKE_BACKUP = True  # 初回上書き前に .csv.bak を作成
 
 COEFFICIENTS = ["CNB", "CAB", "CmB", "CYB", "ClB", "CnB",
                 "CLS", "CDS", "CmS", "CYS", "ClS", "CnS"]
 
 
 def add_comment(row, text):
-    """42行目の最初の空欄に追記する。同じコメントは重複させない。"""
+    """42行目の最後のコメントの1列右に追記する。同じコメントは重複させない。"""
     if text and text not in row:
-        i = next((i for i, v in enumerate(row) if not v.strip()), len(row))
+        i = max((i for i, v in enumerate(row) if v.strip()), default=-1) + 1
         row[i:i+1] = [text]
 
 
@@ -80,13 +79,19 @@ def calculate_derivatives(df, sweep, fit_min, fit_max):
     return result.replace([np.inf, -np.inf], np.nan), representative, fit_counts
 
 
-def update_csv(path, sweep, fit_min, fit_max, comment="", encoding="utf-8",
-               make_backup=True):
-    """2～40行目の表を更新し、1・41行目と43行目以降をそのまま残す。"""
-    path = Path(path)
+def update_csv(input_file_path, output_file_path, sweep, fit_min, fit_max,
+               comment="", encoding="utf-8"):
+    """入力CSVを変更せず、微係数とコメントを追加したCSVを別のパスに保存する。"""
+    input_file_path = Path(input_file_path)
+    output_file_path = Path(output_file_path)
+    # 同じファイル（相対パス・絶対パス・リンクによる別名も含む）への上書きを防止する。
+    if (input_file_path.resolve() == output_file_path.resolve()
+            or (output_file_path.exists() and input_file_path.exists()
+                and input_file_path.samefile(output_file_path))):
+        raise ValueError("入力CSVと出力CSVには異なるファイルを指定してください。")
     if "\n" in comment or "\r" in comment:
         raise ValueError("追加コメントには改行を含めないでください。")
-    raw = path.read_bytes()
+    raw = input_file_path.read_bytes()
     if encoding.lower().replace("_", "-") in ("utf-8", "utf-8-sig"):
         encoding = "utf-8-sig" if raw.startswith(b"\xef\xbb\xbf") else "utf-8"
     lines = io.StringIO(raw.decode(encoding), newline="").readlines()
@@ -132,26 +137,22 @@ def update_csv(path, sweep, fit_min, fit_max, comment="", encoding="utf-8",
             lines[41][-1:] if lines[41].endswith(("\r", "\n")) else "")
         lines[41] = buffer.getvalue()[:-2] + ending
 
-    # 初回バックアップと一時ファイルによる安全な上書き。
+    # 入力には書き込まず、出力先と同じフォルダの一時ファイルから置き換える。
     output = "".join(lines).encode(encoding)
-    backup = path.with_suffix(path.suffix + ".bak")
-    if make_backup and not backup.exists():
-        shutil.copy2(path, backup)
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as tmp:
+    with tempfile.NamedTemporaryFile(dir=output_file_path.parent, delete=False) as tmp:
         temp_path = Path(tmp.name)
     try:
         temp_path.write_bytes(output)
-        shutil.copymode(path, temp_path)
-        os.replace(temp_path, path)
+        os.replace(temp_path, output_file_path)
     finally:
         temp_path.unlink(missing_ok=True)
     return representative
 
 
 if __name__ == "__main__":
-    result = update_csv(INPUT_CSV, SWEEP, FIT_MIN_DEG, FIT_MAX_DEG,
-                        ADDITIONAL_COMMENT, CSV_ENCODING, MAKE_BACKUP)
-    print(f"更新完了: {INPUT_CSV}")
+    result = update_csv(input_file_path, output_file_path, SWEEP,
+                        FIT_MIN_DEG, FIT_MAX_DEG, ADDITIONAL_COMMENT, CSV_ENCODING)
+    print(f"出力完了: {output_file_path}")
     for name, value in result.items():
         print(f"{name}_{SWEEP} [1/rad]: {value:.8g}" if np.isfinite(value)
               else f"{name}_{SWEEP} [1/rad]: 算出不可")
