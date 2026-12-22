@@ -1,0 +1,33 @@
+test_asymmetric_engine (test_maneuvers.TestManeuvers.test_asymmetric_engine) ... ok
+test_atmosphere_roundtrip (test_maneuvers.TestManeuvers.test_atmosphere_roundtrip) ... ok
+test_bad_target_counts (test_maneuvers.TestManeuvers.test_bad_target_counts) ... ok
+test_bounded_solver (test_maneuvers.TestManeuvers.test_bounded_solver) ... ok
+test_component_acceleration (test_maneuvers.TestManeuvers.test_component_acceleration) ... ok
+test_constant_control_reject (test_maneuvers.TestManeuvers.test_constant_control_reject) ... ok
+test_external_provider (test_maneuvers.TestManeuvers.test_external_provider) ... ok
+test_fixed_exclude (test_maneuvers.TestManeuvers.test_fixed_exclude) ... ok
+test_fixed_thrust_solve (test_maneuvers.TestManeuvers.test_fixed_thrust_solve) ... ok
+test_full_rate_table (test_maneuvers.TestManeuvers.test_full_rate_table) ... ok
+test_gravity_transform (test_maneuvers.TestManeuvers.test_gravity_transform) ... ok
+test_json_and_loads (test_maneuvers.TestManeuvers.test_json_and_loads) ... ok
+test_level (test_maneuvers.TestManeuvers.test_level) ... ok
+test_lon_reject_asymmetry (test_maneuvers.TestManeuvers.test_lon_reject_asymmetry) ... ok
+test_mach_absent_and_single (test_maneuvers.TestManeuvers.test_mach_absent_and_single) ... ok
+test_mach_sweep (test_maneuvers.TestManeuvers.test_mach_sweep) ... ok
+test_only_required_columns (test_maneuvers.TestManeuvers.test_only_required_columns) ... ok
+test_pullup (test_maneuvers.TestManeuvers.test_pullup) ... ok
+test_rank_and_infeasible (test_maneuvers.TestManeuvers.test_rank_and_infeasible) ... ok
+test_rate_table_no_double_count (test_maneuvers.TestManeuvers.test_rate_table_no_double_count) ... ok
+test_redundant_unobservable_heading (test_maneuvers.TestManeuvers.test_redundant_unobservable_heading) ... ok
+test_required_exclude (test_maneuvers.TestManeuvers.test_required_exclude) ... ok
+test_required_force_only (test_maneuvers.TestManeuvers.test_required_force_only) ... ok
+test_roll_reversal_snapshot (test_maneuvers.TestManeuvers.test_roll_reversal_snapshot) ... ok
+test_single_unknown_roll_rate (test_maneuvers.TestManeuvers.test_single_unknown_roll_rate) ... ok
+test_stability_transformation (test_maneuvers.TestManeuvers.test_stability_transformation) ... ok
+test_thrust_force_only (test_maneuvers.TestManeuvers.test_thrust_force_only) ... ok
+test_turn (test_maneuvers.TestManeuvers.test_turn) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 0.741s
+
+OK
